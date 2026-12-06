@@ -1,7 +1,6 @@
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
 import * as pdfjs from "pdfjs-dist";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import JSZip from "jszip";
 
 import { downloadBlob } from "@/lib/utils";
 
@@ -281,24 +280,10 @@ export async function compressPdf(
   return { bytes: await out.save({ useObjectStreams: true }), pages: src.numPages };
 }
 
-export async function zipBlobs(
-  entries: { name: string; data: Blob | Uint8Array }[],
-): Promise<Blob> {
-  const zip = new JSZip();
-  for (const e of entries) {
-    zip.file(e.name, e.data);
-  }
-  return zip.generateAsync({ type: "blob" });
-}
-
 export function downloadPdf(filename: string, bytes: Uint8Array) {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   downloadBlob(filename, new Blob([copy], { type: "application/pdf" }));
 }
 
-export function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
-}
+export { formatBytes, zipBlobs } from "@/lib/files";

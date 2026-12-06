@@ -32,7 +32,8 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            // Recorder and QR scanner tools ask for these only when the user presses a button.
+            value: "camera=(self), microphone=(self), display-capture=(self), geolocation=()",
           },
         ],
       },

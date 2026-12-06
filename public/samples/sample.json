@@ -1,0 +1,6 @@
+{
+  "name": "Sample",
+  "tags": ["json", "demo"],
+  "owner": { "city": "Jakarta", "active": true },
+  "scores": [91, 78, 85]
+}

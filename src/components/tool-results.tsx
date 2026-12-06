@@ -1,85 +1,57 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
 
+import { NavLink, useToolHref } from "@/components/nav-link";
 import { ToolGlyph } from "@/components/tool-glyph";
-import { toolsRegistry } from "@/data/tools-registry";
+import { useT } from "@/i18n/client";
+import type { CatalogEntry } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { CATEGORY_LABELS, type ToolCategory, type ToolMeta } from "@/types/tool";
+import { resolveSlug } from "@/registry";
 
-export const categoryOrder: ToolCategory[] = [
-  "cloud",
-  "encoding",
-  "crypto",
-  "ids",
-  "data",
-  "http",
-  "media",
-  "documents",
-  "indonesia",
-  "misc",
-];
-
-function matchesQuery(tool: ToolMeta, q: string) {
-  if (!q) return true;
-  const hay = [tool.name, tool.description, tool.slug, tool.category, ...tool.keywords]
-    .join(" ")
-    .toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((token) => hay.includes(token));
-}
-
-/** Tools matching the query and category, grouped in catalogue order. */
-export function filterTools(query: string, category: ToolCategory | "all"): ToolMeta[] {
-  const q = query.trim();
-  const list = toolsRegistry.filter(
-    (t) => (category === "all" || t.category === category) && matchesQuery(t, q),
-  );
-  return categoryOrder.flatMap((c) => list.filter((t) => t.category === c));
-}
-
+/** Keyboard-navigable list of catalogue entries (home search and command palette). */
 export function ToolResults({
   idPrefix,
-  tools,
+  entries,
   activeIndex,
   onHover,
   onNavigate,
   grouped = true,
 }: {
   idPrefix: string;
-  tools: ToolMeta[];
+  entries: CatalogEntry[];
   activeIndex: number;
   onHover: (index: number) => void;
   onNavigate?: () => void;
   grouped?: boolean;
 }) {
+  const t = useT();
+  const href = useToolHref();
+
   useEffect(() => {
-    document
-      .getElementById(`${idPrefix}-${tools[activeIndex]?.slug}`)
-      ?.scrollIntoView({ block: "nearest" });
-  }, [idPrefix, tools, activeIndex]);
+    document.getElementById(`${idPrefix}-${entries[activeIndex]?.slug}`)?.scrollIntoView({ block: "nearest" });
+  }, [idPrefix, entries, activeIndex]);
 
   return (
-    <ul role="listbox" aria-label="Tools" className="pb-2">
-      {tools.map((tool, i) => {
-        const showHeader = grouped && tool.category !== tools[i - 1]?.category;
+    <ul role="listbox" aria-label={t("search.results")} className="pb-2">
+      {entries.map((entry, i) => {
+        const tool = resolveSlug(entry.slug)?.tool;
+        const category = tool?.category;
+        const showHeader = grouped && category !== resolveSlug(entries[i - 1]?.slug ?? "")?.tool.category;
         const active = i === activeIndex;
+        const isPreset = entry.slug !== entry.engine;
         return (
-          <li key={tool.slug} role="presentation">
-            {showHeader ? (
-              <p className="px-6 pt-4 pb-1.5 font-mono text-[11px] font-medium tracking-[0.14em] text-ink-faint uppercase">
-                {CATEGORY_LABELS[tool.category]}
+          <li key={entry.slug} role="presentation">
+            {showHeader && category ? (
+              <p className="px-6 pt-4 pb-1.5 font-mono text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
+                {t(`categories.${category}.name`)}
               </p>
             ) : null}
-            <Link
-              id={`${idPrefix}-${tool.slug}`}
+            <NavLink
+              id={`${idPrefix}-${entry.slug}`}
               role="option"
               aria-selected={active}
-              href={`/t/${tool.slug}`}
+              href={href(entry.slug)}
               onClick={onNavigate}
               onMouseMove={() => {
                 if (!active) onHover(i);
@@ -89,17 +61,21 @@ export function ToolResults({
                 active ? "bg-accent-soft" : "hover:bg-sunken",
               )}
             >
-              <ToolGlyph slug={tool.slug} name={tool.name} premium={tool.cloud} active={active} />
+              <ToolGlyph slug={entry.slug} active={active} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-base font-semibold text-ink">{tool.name}</span>
-                <span className="block truncate text-[13px] text-ink-muted">{tool.description}</span>
+                <span className="block truncate text-base font-semibold text-ink">{entry.name}</span>
+                <span className="block truncate text-[13px] text-ink-muted">{entry.description}</span>
               </span>
-              {tool.cloud ? (
+              {tool?.cloud ? (
                 <span className="rounded-full bg-premium-soft px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-premium-ink uppercase">
-                  premium
+                  {t("badge.premium")}
+                </span>
+              ) : isPreset ? (
+                <span className="rounded-full border border-line-strong px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-ink-muted uppercase">
+                  {t("search.preset")}
                 </span>
               ) : null}
-            </Link>
+            </NavLink>
           </li>
         );
       })}
