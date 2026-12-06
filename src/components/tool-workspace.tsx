@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, Copy, Download, Info, Trash2, X } from "lucide-react";
+import { Check, Copy, Download, Info, Star, Trash2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { getToolBySlug } from "@/data/tools-registry";
+import { useT } from "@/i18n/client";
+import { favoriteTools } from "@/lib/recent-tools";
 import { copyText, downloadText, cn } from "@/lib/utils";
 
 export function Panel({
@@ -37,6 +38,7 @@ export function Panel({
 }
 
 export function CopyButton({ value }: { value: string }) {
+  const t = useT();
   const [ok, setOk] = useState(false);
   const { toast } = useToast();
   return (
@@ -47,13 +49,13 @@ export function CopyButton({ value }: { value: string }) {
       onClick={async () => {
         await copyText(value);
         setOk(true);
-        toast("Copied to clipboard");
+        toast(t("actions.copiedToast"));
         setTimeout(() => setOk(false), 1200);
       }}
-      aria-label="Copy"
+      aria-label={t("actions.copy")}
     >
       {ok ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
-      <span className="sr-only sm:not-sr-only sm:inline">{ok ? "Copied" : "Copy"}</span>
+      <span className="sr-only sm:not-sr-only sm:inline">{ok ? t("actions.copied") : t("actions.copy")}</span>
     </Button>
   );
 }
@@ -65,31 +67,33 @@ export function DownloadButton({
   value: string;
   filename: string;
 }) {
+  const t = useT();
   return (
     <Button
       type="button"
       variant="ghost"
       className="h-9 min-h-9 px-2.5"
       onClick={() => downloadText(filename, value)}
-      aria-label="Download"
+      aria-label={t("actions.download")}
     >
       <Download className="size-4" />
-      <span className="sr-only sm:not-sr-only sm:inline">Download</span>
+      <span className="sr-only sm:not-sr-only sm:inline">{t("actions.download")}</span>
     </Button>
   );
 }
 
 export function ClearButton({ onClick }: { onClick: () => void }) {
+  const t = useT();
   return (
     <Button
       type="button"
       variant="ghost"
       className="h-9 min-h-9 px-2.5"
       onClick={onClick}
-      aria-label="Clear"
+      aria-label={t("actions.clear")}
     >
       <Trash2 className="size-4" />
-      <span className="sr-only sm:not-sr-only sm:inline">Clear</span>
+      <span className="sr-only sm:not-sr-only sm:inline">{t("actions.clear")}</span>
     </Button>
   );
 }
@@ -100,8 +104,8 @@ export function TextIO({
   onInputChange,
   onClear,
   outputFilename = "output.txt",
-  inputLabel = "Input",
-  outputLabel = "Output",
+  inputLabel,
+  outputLabel,
   error,
   options,
 }: {
@@ -115,6 +119,9 @@ export function TextIO({
   error?: string | null;
   options?: ReactNode;
 }) {
+  const t = useT();
+  inputLabel ??= t("actions.input");
+  outputLabel ??= t("actions.output");
   return (
     <div className="flex h-full min-h-[28rem] flex-col gap-3">
       {options ? (
@@ -132,7 +139,7 @@ export function TextIO({
           <Textarea
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
-            placeholder="Paste input here…"
+            placeholder={t("actions.inputPlaceholder")}
             aria-label={inputLabel}
             className="min-h-[16rem] lg:min-h-[22rem]"
           />
@@ -149,7 +156,7 @@ export function TextIO({
           <Textarea
             value={output}
             readOnly
-            placeholder="Output appears here…"
+            placeholder={t("actions.outputPlaceholder")}
             aria-label={outputLabel}
             className="min-h-[16rem] lg:min-h-[22rem]"
           />
@@ -159,21 +166,28 @@ export function TextIO({
   );
 }
 
+/** Tool page header: name, favorite star and the (i) help popover. Rendered by the page, not by tools. */
 export function ToolHeader({
   name,
   description,
   info,
   slug,
+  parent,
 }: {
   name: string;
   description: string;
-  info?: string;
-  slug?: string;
+  info: string;
+  /** Engine or preset slug the star saves. */
+  slug: string;
+  /** For presets: the engine's name, shown as a small eyebrow. */
+  parent?: string;
 }) {
-  const help = info ?? (slug ? getToolBySlug(slug)?.info : undefined);
+  const t = useT();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const favorites = favoriteTools.useSlugs();
+  const starred = favorites.includes(slug);
 
   useEffect(() => {
     if (!open) return;
@@ -195,43 +209,56 @@ export function ToolHeader({
 
   return (
     <div className="mb-5" ref={rootRef}>
-      <div className="flex items-start gap-2">
-        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{name}</h1>
-        {help ? (
-          <div className="relative pt-1">
-            <button
-              type="button"
-              className="inline-flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-sunken hover:text-accent"
-              aria-label="Tool information"
-              aria-expanded={open}
-              aria-controls={panelId}
-              onClick={() => setOpen((v) => !v)}
+      {parent ? (
+        <p className="mb-1 font-mono text-[11px] font-medium tracking-[0.14em] text-accent-ink uppercase">
+          {t("tool.presetOf", { name: parent })}
+        </p>
+      ) : null}
+      <div className="flex items-start gap-1">
+        <h1 className="mr-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{name}</h1>
+        <button
+          type="button"
+          className="mt-0.5 inline-flex size-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-sunken hover:text-premium"
+          aria-label={starred ? t("tool.unfavorite") : t("tool.favorite")}
+          aria-pressed={starred}
+          title={starred ? t("tool.unfavorite") : t("tool.favorite")}
+          onClick={() => favoriteTools.toggle(slug)}
+        >
+          <Star className={cn("size-5", starred && "fill-premium text-premium")} />
+        </button>
+        <div className="relative mt-0.5">
+          <button
+            type="button"
+            className="inline-flex size-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-sunken hover:text-accent"
+            aria-label={t("tool.info")}
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <Info className="size-5" />
+          </button>
+          {open ? (
+            <div
+              id={panelId}
+              role="dialog"
+              aria-label={t("tool.infoTitle", { name })}
+              className="absolute top-full left-0 z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-line-strong bg-raised p-4 shadow-pop max-sm:-left-24"
             >
-              <Info className="size-4" />
-            </button>
-            {open ? (
-              <div
-                id={panelId}
-                role="dialog"
-                aria-label={`${name} information`}
-                className="absolute top-full left-0 z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-line-strong bg-raised p-4 shadow-pop"
-              >
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">About</p>
-                  <button
-                    type="button"
-                    className="rounded-md p-1 text-ink-faint hover:text-ink"
-                    aria-label="Close information"
-                    onClick={() => setOpen(false)}
-                  >
-                    <X className="size-4" />
-                  </button>
-                </div>
-                <p className="text-sm leading-relaxed text-ink-muted">{help}</p>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">{t("tool.about")}</p>
+                <button
+                  type="button"
+                  className="rounded-md p-1 text-ink-faint hover:text-ink"
+                  aria-label={t("tool.closeInfo")}
+                  onClick={() => setOpen(false)}
+                >
+                  <X className="size-4" />
+                </button>
               </div>
-            ) : null}
-          </div>
-        ) : null}
+              <p className="text-sm leading-relaxed text-ink-muted">{info}</p>
+            </div>
+          ) : null}
+        </div>
       </div>
       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-muted">{description}</p>
     </div>
@@ -240,15 +267,16 @@ export function ToolHeader({
 
 /** Shared “Try sample” chip for Light enrichment. */
 export function SampleButton({
-  label = "Try sample",
+  label,
   onClick,
 }: {
   label?: string;
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <Button type="button" variant="outline" onClick={onClick}>
-      {label}
+      {label ?? t("actions.trySample")}
     </Button>
   );
 }

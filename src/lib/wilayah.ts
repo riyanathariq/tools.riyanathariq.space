@@ -161,7 +161,7 @@ export async function resolveKode(input: string): Promise<WilayahResolved> {
   if (!province) throw new Error(`Province ${parts.provinceId} not found.`);
 
   const path = [province.value];
-  let apiUrl = provincesUrl();
+  const apiUrl = provincesUrl();
   const result: WilayahResolved = {
     kode: parts.raw,
     level: parts.level,

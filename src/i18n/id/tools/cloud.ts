@@ -1,0 +1,141 @@
+import type en from "@/i18n/en/tools/cloud";
+import type { Shape } from "@/i18n/types";
+
+const cloud: Shape<typeof en> = {
+  tools: {
+    "smtp-tester": {
+      name: "SMTP Tester",
+      description: "Kirim email uji coba lewat host, port, dan kredensial SMTP milikmu sendiri.",
+      info: "Pakai SMTP milikmu sendiri (app password Gmail, SES, SendGrid, dan lainnya). Cek kredensial saja (hanya AUTH) atau kirim email sungguhan. Kredensial tidak disimpan. Perlu masuk dengan akun. Jumlah request dibatasi.",
+      keywords: ["smtp","email","mail","starttls","premium","tes smtp","cek smtp","kirim email","uji email"],
+      ui: {
+        server: {
+          title: "SMTP kamu",
+          custom: "kustom",
+          host: "Host",
+          port: "Port",
+          security: "Keamanan",
+          securityNone: "tanpa",
+          username: "Username",
+          password: "Password",
+          checking: "Mengecek…",
+          testCredentials: "Cek kredensial",
+          authNote: "Hanya connect + AUTH, tidak ada email yang dikirim. Kredensial tidak pernah disimpan.",
+          authOk: "Kredensial diterima",
+          authFailed: "Cek kredensial gagal",
+        },
+        email: {
+          title: "Email uji coba",
+          from: "Dari",
+          to: "Ke",
+          subject: "Subjek",
+          send: "Kirim email uji coba",
+          sending: "Mengirim…",
+        },
+        body: {
+          label: "Isi email",
+          editor: "Editor",
+          livePreview: "Pratinjau langsung",
+          plainText: "Teks biasa",
+          placeholder: "Teks biasa atau HTML. Kosongkan untuk memakai isi uji coba bawaan.",
+          emptyPreview: "Kalau kosong, isi uji coba bawaan yang akan dipakai.",
+          previewFrame: "Pratinjau isi email",
+          panes: {
+            editor: "Editor",
+            preview: "Pratinjau",
+          },
+        },
+        result: {
+          title: "Hasil pengiriman",
+          ok: "Berhasil: email diterima oleh server SMTP",
+          failed: "Gagal",
+          stepOk: "OK",
+          stepFail: "GAGAL",
+        },
+        errors: {
+          port: "Port harus berupa angka antara 1 dan 65535.",
+          authRequired: "Isi host, username, dan password dulu.",
+          requestFailed: "Request gagal",
+        },
+      },
+    },
+    "webhook-bin": {
+      name: "Webhook Bin",
+      description: "URL unik yang menangkap HTTP request masuk untuk debug webhook.",
+      info: "Buat endpoint publik /hook/{id}, arahkan provider mana pun ke sana, lalu lihat method, header, query, dan body secara langsung. Maksimal 3 bin, masing-masing 100 hit, berlaku 72 jam. Header Auth/Cookie disamarkan. Perlu masuk dengan akun.",
+      keywords: ["webhook","hook","http","request bin","stripe","github","premium","tes webhook","tangkap request","debug webhook"],
+      ui: {
+        bins: {
+          title: "Bin kamu",
+          usage: "{used}/{max} · TTL {ttl} jam",
+          name: "Nama",
+          optional: "(opsional)",
+          namePlaceholder: "Sandbox Stripe, hook GitHub…",
+          create: "Buat bin",
+          creating: "Membuat…",
+          loading: "Memuat bin…",
+          emptyTitle: "Belum ada bin",
+          emptyBody: "Buat satu untuk mendapat URL publik {path}. Arahkan Stripe, GitHub, atau curl ke sana.",
+          hitOne: "{n} hit",
+          hitMany: "{n} hit",
+        },
+        endpoint: {
+          title: "Endpoint",
+          live: "Live",
+          paused: "Dijeda",
+          copyCurl: "Salin perintah curl",
+          deleteBin: "Hapus bin",
+          anyMethod: "Menerima method apa pun. Path tambahan di belakangnya juga bisa, misalnya {example}",
+        },
+        panes: {
+          list: "Request",
+          detail: "Detail",
+        },
+        hits: {
+          title: "Masuk",
+          listening: "Menunggu request…",
+          listeningHint: "Kirim request ke endpoint kamu. Hit baru langsung muncul di sini.",
+        },
+        detail: {
+          title: "Detail request",
+          empty: "Pilih request untuk melihat header, query, dan body-nya.",
+          truncated: "body terpotong",
+          emptyBody: "Body kosong",
+          noQuery: "Tidak ada query parameter",
+          tabs: {
+            body: "Body",
+            headers: "Header",
+            query: "Query",
+          },
+        },
+        time: {
+          justNow: "baru saja",
+          secondsAgo: "{n} dtk lalu",
+          minutesAgo: "{n} mnt lalu",
+          hoursAgo: "{n} jam lalu",
+          expired: "kedaluwarsa",
+          hoursLeft: "sisa {n} jam",
+          daysLeft: "sisa {n} hari",
+        },
+        toasts: {
+          created: "Bin dibuat. Endpoint sudah aktif.",
+          cleared: "Hit dikosongkan",
+          deleted: "Bin dihapus",
+          curlCopied: "Perintah curl disalin",
+        },
+        confirmDelete: "Hapus bin ini beserta semua request yang tertangkap?",
+        errors: {
+          loadBins: "Gagal memuat daftar bin",
+          loadBin: "Gagal memuat bin",
+          loadHit: "Gagal memuat request",
+          create: "Gagal membuat bin",
+          clear: "Gagal mengosongkan hit",
+          delete: "Gagal menghapus bin",
+        },
+      },
+    },
+  },
+  presets: {},
+};
+
+export default cloud;
